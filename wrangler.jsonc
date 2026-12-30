@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "speakslice-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "833bd163-b67c-4f0d-8e27-6d2898fa3f2a"
     }
   ]
 }
