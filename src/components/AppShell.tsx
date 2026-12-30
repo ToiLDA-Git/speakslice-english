@@ -150,7 +150,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 pb-24 lg:pb-12 outline-none"
+        className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 pb-28 lg:pb-12 outline-none"
       >
         {children}
       </main>

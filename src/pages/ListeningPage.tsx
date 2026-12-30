@@ -103,7 +103,7 @@ export function ListeningPage() {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6 w-full min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -140,18 +140,18 @@ export function ListeningPage() {
         </div>
       </div>
 
-      {/* Mode Tabs + Level Filter */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      {/* Mode Tabs + Level Filter — guaranteed zero overflow on 375px–390px */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 w-full min-w-0">
         <div
           role="tablist"
           aria-label={vi ? 'Chế độ luyện nghe' : 'Listening mode'}
-          className="inline-flex flex-wrap gap-1 rounded-full bg-[#171A21] border border-[var(--border-hairline)] p-1 self-start"
+          className="grid grid-cols-3 gap-1 rounded-2xl sm:rounded-full bg-[#171A21] border border-[var(--border-hairline)] p-1 w-full md:w-auto"
         >
           {(
             [
-              { id: 'dictation', vi: 'Nghe chép chính tả', en: 'Dictation' },
-              { id: 'blind', vi: 'Nghe mù (Blind)', en: 'Blind listen' },
-              { id: 'connected', vi: 'Giải mã nối âm', en: 'Connected speech' },
+              { id: 'dictation', viShort: 'Chép chính tả', vi: 'Nghe chép chính tả', en: 'Dictation' },
+              { id: 'blind', viShort: 'Nghe mù', vi: 'Nghe mù (Blind)', en: 'Blind listen' },
+              { id: 'connected', viShort: 'Nối âm', vi: 'Giải mã nối âm', en: 'Connected' },
             ] as const
           ).map((tab) => (
             <button
@@ -163,13 +163,14 @@ export function ListeningPage() {
                 setMode(tab.id);
                 resetLine();
               }}
-              className={`min-h-9 px-4 rounded-full text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`min-h-10 px-2 sm:px-4 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold cursor-pointer transition-colors text-center leading-tight ${
                 mode === tab.id
                   ? 'bg-white text-[#0F1115]'
                   : 'text-[#A1A9B8] hover:text-white'
               }`}
             >
-              {vi ? tab.vi : tab.en}
+              <span className="sm:hidden">{vi ? tab.viShort : tab.en}</span>
+              <span className="hidden sm:inline">{vi ? tab.vi : tab.en}</span>
             </button>
           ))}
         </div>
@@ -201,13 +202,13 @@ export function ListeningPage() {
 
       {/* MODE 1: DICTATION */}
       {mode === 'dictation' && (
-        <section className="rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between text-xs text-[#A1A9B8]">
-            <span className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-white/10 text-white font-bold">
+        <section className="rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] p-4 sm:p-8 space-y-5 min-w-0">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#A1A9B8] min-w-0">
+            <span className="flex items-center gap-2 min-w-0">
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-white font-bold shrink-0">
                 {current.level}
               </span>
-              <span className="truncate">{vi ? current.sceneTitleVi : current.sceneTitleEn}</span>
+              <span className="truncate min-w-0">{vi ? current.sceneTitleVi : current.sceneTitleEn}</span>
             </span>
             <span className="tabular-nums font-semibold shrink-0">
               {safeCursor + 1}/{pool.length}
