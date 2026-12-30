@@ -551,7 +551,7 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
                       ? 'Câu bạn vừa nói sẽ hiện ở đây (hoặc tự gõ để kiểm tra)…'
                       : 'Your transcript appears here (or type manually to test)…'
                   }
-                  className="flex-1 min-h-11 px-4 rounded-full border border-[var(--border-hairline)] text-sm bg-[#0F1115] text-white placeholder:text-[#7C8596]"
+                  className="flex-1 min-h-11 px-4 rounded-full border border-[var(--border-hairline)] text-base sm:text-sm bg-[#0F1115] text-white placeholder:text-[#7C8596]"
                 />
                 <button
                   type="button"

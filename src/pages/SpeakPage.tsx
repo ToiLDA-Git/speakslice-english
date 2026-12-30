@@ -216,7 +216,7 @@ export function SpeakPage() {
             placeholder={
               vi ? 'Nhập hoặc nói câu tiếng Anh của bạn…' : 'Type or speak your English reply…'
             }
-            className="flex-1 min-h-11 px-4 rounded-full bg-[#0F1115] border border-[var(--border-hairline)] text-white placeholder:text-[#7C8596] text-sm"
+            className="flex-1 min-h-11 px-4 rounded-full bg-[#0F1115] border border-[var(--border-hairline)] text-white placeholder:text-[#7C8596] text-base sm:text-sm"
           />
           <button
             type="submit"

@@ -274,12 +274,12 @@ export function ListeningPage() {
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               placeholder={vi ? 'Gõ chính xác câu bạn vừa nghe được…' : 'Type exactly what you heard…'}
-              className="flex-1 min-h-12 px-4 rounded-2xl bg-[#0F1115] border border-[var(--border-hairline)] text-white placeholder:text-[#7C8596] text-sm"
+              className="flex-1 min-h-12 px-4 rounded-2xl bg-[#0F1115] border border-[var(--border-hairline)] text-white placeholder:text-[#7C8596] text-base sm:text-sm"
             />
             <button
               type="submit"
               disabled={!typed.trim()}
-              className="min-h-12 px-6 rounded-2xl bg-[#FF5C38] text-[#0F1115] font-extrabold text-sm hover:bg-[#FF7152] disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors"
+              className="w-full sm:w-auto min-h-12 px-6 rounded-2xl bg-[#FF5C38] text-[#0F1115] font-extrabold text-sm hover:bg-[#FF7152] disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors"
             >
               {vi ? 'Kiểm tra' : 'Check'}
             </button>
@@ -340,11 +340,11 @@ export function ListeningPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2">
             <button
               type="button"
               onClick={goPrev}
-              className="min-h-10 px-4 rounded-full border border-[var(--border-hairline)] text-xs font-semibold text-[#A1A9B8] hover:text-white cursor-pointer"
+              className="min-h-11 px-4 rounded-full border border-[var(--border-hairline)] text-xs font-semibold text-[#A1A9B8] hover:text-white cursor-pointer"
             >
               {vi ? '← Câu trước' : '← Prev'}
             </button>
@@ -352,7 +352,7 @@ export function ListeningPage() {
               <button
                 type="button"
                 onClick={resetLine}
-                className="min-h-10 px-4 rounded-full border border-[var(--border-hairline)] text-xs font-semibold text-[#A1A9B8] hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+                className="flex-1 sm:flex-none min-h-11 px-4 rounded-full border border-[var(--border-hairline)] text-xs font-semibold text-[#A1A9B8] hover:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 {vi ? 'Làm lại' : 'Reset'}
@@ -360,7 +360,7 @@ export function ListeningPage() {
               <button
                 type="button"
                 onClick={goNext}
-                className="min-h-10 px-5 rounded-full bg-white text-[#0F1115] text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-white/90 cursor-pointer"
+                className="flex-1 sm:flex-none min-h-11 px-5 rounded-full bg-white text-[#0F1115] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 hover:bg-white/90 cursor-pointer"
               >
                 {vi ? 'Câu tiếp theo' : 'Next line'}
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

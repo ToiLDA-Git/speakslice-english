@@ -37,7 +37,7 @@ export function HomePage({ onOpenScene, onGoListen, onGoSpeak, onGoReview }: Hom
       {/* Split On-Air Studio Stage — totally different from ZìDào */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] overflow-hidden">
         {/* Left: Episode Stage */}
-        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-7 relative">
+        <div className="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-between gap-6 relative">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 text-[#FF5C38]">
@@ -77,11 +77,11 @@ export function HomePage({ onOpenScene, onGoListen, onGoSpeak, onGoReview }: Hom
           </div>
 
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => onOpenScene(featured.id)}
-                className="min-h-12 px-6 rounded-full bg-[#FF5C38] text-[#0F1115] font-extrabold text-sm inline-flex items-center gap-2 hover:bg-[#FF7152] active:scale-[0.98] transition-[background-color,transform] cursor-pointer whitespace-nowrap"
+                className="min-h-12 px-6 rounded-full bg-[#FF5C38] text-[#0F1115] font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#FF7152] active:scale-[0.98] transition-[background-color,transform] cursor-pointer whitespace-nowrap"
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                 {vi ? 'Mở studio luyện nói' : 'Open speaking studio'}
@@ -307,7 +307,7 @@ export function HomePage({ onOpenScene, onGoListen, onGoSpeak, onGoReview }: Hom
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-3 pl-13 sm:pl-0 shrink-0">
+                <div className="flex items-center justify-between sm:justify-end gap-2.5 pl-12 sm:pl-0 shrink-0">
                   <span className="tabular-nums text-xs text-[#7C8596] whitespace-nowrap">
                     {scene.durationSec}s · +{scene.xpReward}&nbsp;XP
                   </span>
