@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, CheckCircle2, Clock, Mic, RotateCcw, Bookmark, Sparkles } from 'lucide-react';
+import { Play, CheckCircle2, Clock, Mic, Layers, ArrowUpRight, Radio } from 'lucide-react';
 import { SCENES } from '../data/scenes';
 import type { SceneCategory } from '../types';
 import { useAppState } from '../state/AppState';
@@ -13,138 +13,223 @@ interface HomePageProps {
 
 const CATEGORIES: { id: SceneCategory | 'all'; vi: string; en: string }[] = [
   { id: 'all', vi: 'Tất cả', en: 'All' },
-  { id: 'coffee', vi: 'Cà phê & Đời sống', en: 'Café' },
-  { id: 'social', vi: 'Bắt chuyện', en: 'Small talk' },
-  { id: 'work', vi: 'Công sở & Tech', en: 'Work' },
+  { id: 'coffee', vi: 'Cà phê', en: 'Café' },
+  { id: 'social', vi: 'Small talk', en: 'Small talk' },
+  { id: 'work', vi: 'Công sở', en: 'Work' },
   { id: 'travel', vi: 'Du lịch', en: 'Travel' },
 ];
+
+const WAVE_HEIGHTS = [24, 48, 36, 72, 58, 92, 66, 84, 44, 76, 52, 95, 64, 40, 78, 56, 88, 38, 62, 30, 50, 70, 42, 28];
 
 export function HomePage({ onOpenScene, onGoSpeak, onGoReview }: HomePageProps) {
   const { state, dueSrsCount } = useAppState();
   const vi = state.settings.uiLang === 'vi';
   const [category, setCategory] = useState<SceneCategory | 'all'>('all');
+  const [featuredId, setFeaturedId] = useState<string>(SCENES[0].id);
 
-  const featured = SCENES[0];
+  const featured = SCENES.find((s) => s.id === featuredId) ?? SCENES[0];
   const filtered = category === 'all' ? SCENES : SCENES.filter((s) => s.category === category);
+  const goalPct = Math.min(100, Math.round((state.todayXp / state.settings.dailyGoalXp) * 100));
 
   return (
-    <div className="space-y-7">
-      {/* Hero / Daily Slice */}
-      <section className="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-[0_12px_32px_rgba(79,70,229,0.22)]">
-        <div className="space-y-3 max-w-xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold bg-white/15 px-3 py-1 rounded-full">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{vi ? 'Bài nói ngắn hôm nay · ' : 'Today’s slice · '}{featured.level}</span>
+    <div className="space-y-10">
+      {/* Split On-Air Studio Stage — totally different from ZìDào */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] overflow-hidden">
+        {/* Left: Episode Stage */}
+        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-7 relative">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-[#FF5C38]">
+                <Radio className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{vi ? 'Tập đang phát' : 'On air'}</span>
+              </span>
+              <span className="text-[#7C8596]">•</span>
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[#F8FAFC] text-[11px] font-bold">
+                {featured.level}
+              </span>
+              <span className="tabular-nums text-[#A1A9B8] inline-flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                {featured.durationSec}s
+              </span>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-[1.12] text-white">
+              {vi ? featured.titleVi : featured.titleEn}
+            </h1>
+
+            <p className="text-[#A1A9B8] text-sm sm:text-[15px] leading-relaxed max-w-xl">
+              {vi ? featured.subtitleVi : featured.subtitleEn}
+            </p>
+
+            {/* Studio Waveform Visual Strip */}
+            <div className="flex items-end gap-[5px] h-12 pt-2" aria-hidden="true">
+              {WAVE_HEIGHTS.map((h, i) => (
+                <div
+                  key={i}
+                  className={`flex-1 rounded-full transition-colors ${
+                    i < 9 ? 'bg-[#FF5C38]' : 'bg-white/15'
+                  }`}
+                  style={{ height: `${h}%` }}
+                />
+              ))}
+            </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-white">
-            {vi ? featured.titleVi : featured.titleEn}
-          </h1>
-          <p className="text-indigo-100 text-sm sm:text-[15px] leading-relaxed">
-            {vi ? featured.subtitleVi : featured.subtitleEn}
-          </p>
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenScene(featured.id)}
-              className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
-            >
-              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-              {vi ? 'Bắt đầu luyện nói' : 'Start practicing'}
-            </button>
-            <AudioPlayButton
-              text={featured.lines[1].text}
-              label={vi ? 'Nghe thử câu mẫu' : 'Preview line'}
-              size="md"
-              variant="on-dark"
-            />
+
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenScene(featured.id)}
+                className="min-h-12 px-6 rounded-full bg-[#FF5C38] text-[#0F1115] font-extrabold text-sm inline-flex items-center gap-2 hover:bg-[#FF7152] active:scale-[0.98] transition-[background-color,transform] cursor-pointer whitespace-nowrap"
+              >
+                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                {vi ? 'Mở studio luyện nói' : 'Open speaking studio'}
+              </button>
+              <AudioPlayButton
+                text={featured.lines.map((l) => l.text).join(' ')}
+                label={vi ? 'Nghe cả tập' : 'Play episode'}
+                size="md"
+                variant="on-dark"
+              />
+            </div>
+
+            {/* Slim inline daily goal meter */}
+            <div className="flex items-center gap-4 pt-4 border-t border-[var(--border-hairline)]">
+              <div className="flex-1">
+                <div className="flex justify-between text-xs mb-1.5">
+                  <span className="text-[#A1A9B8] font-medium">
+                    {vi ? 'Mục tiêu studio hôm nay' : 'Today’s studio goal'}
+                  </span>
+                  <span className="tabular-nums text-white font-bold">
+                    {state.todayXp}/{state.settings.dailyGoalXp}&nbsp;XP
+                  </span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-valuenow={goalPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="h-1.5 rounded-full bg-white/10 overflow-hidden"
+                >
+                  <div
+                    className="h-full bg-[#FF5C38] rounded-full transition-[width] duration-300"
+                    style={{ width: `${goalPct}%` }}
+                  />
+                </div>
+              </div>
+              <span className="tabular-nums text-xs font-semibold text-[#34D399] whitespace-nowrap">
+                {state.completedScenes.length}/{SCENES.length}&nbsp;{vi ? 'tập' : 'done'}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Sample Line Preview Card */}
-        <div className="md:w-76 rounded-xl bg-white/12 border border-white/25 p-4 backdrop-blur-sm space-y-2">
-          <div className="text-[11px] font-semibold text-indigo-100">
-            {vi ? 'Câu cửa miệng bản xứ' : 'Native takeaway'}
+        {/* Right: Live Cue Sheet Transcript */}
+        <div className="lg:col-span-5 bg-[#12151B] border-t lg:border-t-0 lg:border-l border-[var(--border-hairline)] p-5 sm:p-6 flex flex-col gap-3">
+          <div className="flex items-center justify-between text-xs pb-2 border-b border-[var(--border-hairline)]">
+            <span className="font-bold text-white">
+              {vi ? 'Cue sheet xem trước' : 'Live cue sheet'}
+            </span>
+            <span className="text-[#7C8596]">
+              {featured.speakers[0]} &amp; {featured.speakers[1]}
+            </span>
           </div>
-          <div className="text-lg font-bold leading-snug">
-            “{featured.lines[1].text}”
-          </div>
-          {state.settings.showIpa ? (
-            <div className="font-ipa text-xs text-indigo-100">{featured.lines[1].ipa}</div>
-          ) : null}
-          <div className="text-xs text-indigo-100/95 pt-1.5 border-t border-white/20">
-            {featured.lines[1].vi}
+
+          <div className="space-y-2.5 flex-1">
+            {featured.lines.slice(0, 4).map((line, idx) => (
+              <div
+                key={line.id}
+                className={`rounded-2xl p-3.5 transition-colors border ${
+                  idx === 1
+                    ? 'bg-[#20242E] border-[#FF5C38]/40'
+                    : 'bg-transparent border-transparent hover:bg-white/5'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-[11px] font-bold text-[#FF8B70]">{line.speaker}</div>
+                    <p className="text-sm font-semibold text-white leading-snug">{line.text}</p>
+                    {state.settings.showIpa && (
+                      <p className="font-ipa text-[11px] text-[#7C8596] truncate">{line.ipa}</p>
+                    )}
+                    {state.settings.showViTranslation && (
+                      <p className="text-xs text-[#A1A9B8]">{line.vi}</p>
+                    )}
+                  </div>
+                  <AudioPlayButton
+                    text={line.text}
+                    variant="ghost"
+                    gender={idx % 2 === 0 ? 'male' : 'female'}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Quick Action Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* Studio Shortcuts Strip (clean hairline links, NOT card soup) */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 border-y border-[var(--border-hairline)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)]">
         <button
           type="button"
           onClick={onGoSpeak}
-          className="card-interactive text-left rounded-2xl bg-white border border-[var(--border-subtle)] p-4 hover:border-indigo-300 flex items-center gap-3.5 cursor-pointer"
+          className="group py-5 sm:pr-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-90 transition-opacity"
         >
-          <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <Mic className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-sm font-bold text-indigo-950">AI Roleplay</div>
-            <div className="text-xs text-slate-600">
-              {vi ? 'Luyện hội thoại có gợi ý nâng cấp câu' : 'Free scenarios with phrasing upgrades'}
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-11 h-11 rounded-full bg-[#FF5C38]/15 text-[#FF5C38] flex items-center justify-center shrink-0">
+              <Mic className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-white group-hover:text-[#FF8B70] transition-colors">
+                {vi ? 'Phòng thu AI Roleplay' : 'AI Roleplay Booth'}
+              </div>
+              <div className="text-xs text-[#A1A9B8] truncate">
+                {vi ? 'Nhập vai không giới hạn, nâng cấp câu kiểu bản xứ' : 'Unlimited roleplay with native upgrades'}
+              </div>
             </div>
           </div>
+          <ArrowUpRight className="w-4 h-4 text-[#7C8596] group-hover:text-[#FF5C38] shrink-0" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           onClick={onGoReview}
-          className="card-interactive text-left rounded-2xl bg-white border border-[var(--border-subtle)] p-4 hover:border-emerald-300 flex items-center gap-3.5 cursor-pointer"
+          className="group py-5 sm:pl-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-90 transition-opacity"
         >
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-            <RotateCcw className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-sm font-bold text-indigo-950">
-              {vi ? 'Ôn thẻ SRS' : 'SRS Review'}
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-11 h-11 rounded-full bg-[#34D399]/15 text-[#34D399] flex items-center justify-center shrink-0">
+              <Layers className="w-5 h-5" aria-hidden="true" />
             </div>
-            <div className="tabular-nums text-xs text-slate-600">
-              {dueSrsCount}&nbsp;{vi ? 'cụm từ đến hạn hôm nay' : 'phrases due today'}
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-white group-hover:text-[#34D399] transition-colors">
+                {vi ? 'Ôn thẻ cụm từ (SM-2)' : 'SM-2 Phrase Deck'}
+              </div>
+              <div className="tabular-nums text-xs text-[#A1A9B8]">
+                {dueSrsCount}&nbsp;{vi ? 'cụm từ đến hạn ôn hôm nay' : 'phrases due today'}
+              </div>
             </div>
           </div>
+          <ArrowUpRight className="w-4 h-4 text-[#7C8596] group-hover:text-[#34D399] shrink-0" aria-hidden="true" />
         </button>
-
-        <div className="rounded-2xl bg-white border border-[var(--border-subtle)] p-4 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-            <Bookmark className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <div className="tabular-nums text-sm font-bold text-indigo-950">
-              {state.savedPhraseIds.length}&nbsp;{vi ? 'cụm đã lưu' : 'saved phrases'}
-            </div>
-            <div className="tabular-nums text-xs text-slate-600">
-              {state.completedScenes.length}/{SCENES.length}&nbsp;{vi ? 'bài đã hoàn thành' : 'scenes completed'}
-            </div>
-          </div>
-        </div>
       </section>
 
-      {/* Filterable Scene Library */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-indigo-950">
-            {vi ? 'Thư viện đoạn hội thoại thực tế' : 'Real-life conversation slices'}
+      {/* Episode Queue Playlist — sleek rows like Spotify/Pocket Casts */}
+      <section className="space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <h2 className="text-xl font-extrabold tracking-tight text-white">
+            {vi ? 'Danh sách tập luyện' : 'Episode queue'}
           </h2>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label={vi ? 'Lọc theo chủ đề' : 'Filter by category'}>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={vi ? 'Lọc theo chủ đề' : 'Filter by category'}>
             {CATEGORIES.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 aria-pressed={category === c.id}
                 onClick={() => setCategory(c.id)}
-                className={`min-h-9 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                className={`min-h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   category === c.id
-                    ? 'bg-indigo-950 text-white'
-                    : 'bg-white border border-[var(--border-subtle)] text-slate-600 hover:bg-indigo-50 hover:text-indigo-900'
+                    ? 'bg-white text-[#0F1115]'
+                    : 'bg-[#171A21] border border-[var(--border-hairline)] text-[#A1A9B8] hover:text-white hover:bg-[#20242E]'
                 }`}
               >
                 {vi ? c.vi : c.en}
@@ -153,67 +238,67 @@ export function HomePage({ onOpenScene, onGoSpeak, onGoReview }: HomePageProps) 
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((scene) => {
+        <div className="rounded-2xl bg-[#171A21] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)] overflow-hidden">
+          {filtered.map((scene, index) => {
             const done = state.completedScenes.includes(scene.id);
+            const isFeatured = scene.id === featured.id;
             return (
-              <article
+              <div
                 key={scene.id}
-                className="card-interactive group rounded-2xl bg-white border border-[var(--border-subtle)] hover:border-indigo-300 overflow-hidden flex flex-col"
+                className={`px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                  isFeatured ? 'bg-[#20242E]/75' : 'hover:bg-white/[0.03]'
+                }`}
               >
-                <div className={`h-1.5 bg-gradient-to-r ${scene.coverTone}`} />
-                <div className="p-5 flex-1 flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedId(scene.id)}
+                    aria-label={vi ? `Xem trước tập ${scene.titleVi}` : `Preview ${scene.titleEn}`}
+                    className={`tabular-nums w-9 h-9 rounded-full text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                      isFeatured
+                        ? 'bg-[#FF5C38] text-[#0F1115]'
+                        : 'bg-white/5 text-[#A1A9B8] hover:bg-white/15 hover:text-white'
+                    }`}
+                  >
+                    {String(index + 1).padStart(2, '0')}
+                  </button>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onOpenScene(scene.id)}
+                        className="text-left font-bold text-[15px] text-white hover:text-[#FF8B70] transition-colors cursor-pointer"
+                      >
+                        {vi ? scene.titleVi : scene.titleEn}
+                      </button>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-[#F8FAFC]">
                         {scene.level}
                       </span>
-                      <span className="tabular-nums inline-flex items-center gap-1 text-xs text-slate-500">
-                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                        {scene.durationSec}s
-                      </span>
+                      {done && (
+                        <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0" aria-label={vi ? 'Đã hoàn thành' : 'Completed'} />
+                      )}
                     </div>
-                    {done ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                        {vi ? 'Đã xong' : 'Done'}
-                      </span>
-                    ) : (
-                      <span className="tabular-nums text-xs font-semibold text-amber-800">
-                        +{scene.xpReward}&nbsp;XP
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="font-bold text-[16px] text-indigo-950 group-hover:text-indigo-700 transition-colors">
-                      {vi ? scene.titleVi : scene.titleEn}
-                    </h3>
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">
+                    <p className="text-xs text-[#A1A9B8] mt-1 truncate">
                       {vi ? scene.subtitleVi : scene.subtitleEn}
                     </p>
                   </div>
-
-                  <div className="rounded-xl bg-[var(--surface-muted)] px-3.5 py-2.5 text-xs text-slate-700 flex items-center justify-between gap-2">
-                    <span className="truncate min-w-0 font-medium">“{scene.lines[0].text}”</span>
-                    <AudioPlayButton text={scene.lines[0].text} />
-                  </div>
-
-                  <div className="mt-auto pt-1 flex items-center justify-between gap-3">
-                    <span className="tabular-nums text-xs text-slate-500">
-                      {scene.lines.length}&nbsp;{vi ? 'câu thoại' : 'lines'} · {scene.phrases.length}&nbsp;
-                      {vi ? 'cụm từ' : 'phrases'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onOpenScene(scene.id)}
-                      className="min-h-9 px-3.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white text-xs font-bold transition-colors duration-150 cursor-pointer"
-                    >
-                      {done ? (vi ? 'Luyện lại' : 'Replay') : (vi ? 'Vào học' : 'Open slice')}
-                    </button>
-                  </div>
                 </div>
-              </article>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3 pl-13 sm:pl-0 shrink-0">
+                  <span className="tabular-nums text-xs text-[#7C8596] whitespace-nowrap">
+                    {scene.durationSec}s · +{scene.xpReward}&nbsp;XP
+                  </span>
+                  <AudioPlayButton text={scene.lines[0].text} variant="ghost" />
+                  <button
+                    type="button"
+                    onClick={() => onOpenScene(scene.id)}
+                    className="min-h-9 px-4 rounded-full bg-white/10 text-white hover:bg-[#FF5C38] hover:text-[#0F1115] text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  >
+                    {done ? (vi ? 'Nghe lại' : 'Replay') : (vi ? 'Vào học' : 'Open')}
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>

@@ -88,13 +88,13 @@ export function SpeakPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            {vi ? 'AI Luyện nói nhập vai' : 'AI Roleplay Coach'}
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">
+            {vi ? 'Phòng thu AI Roleplay' : 'AI Roleplay Booth'}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#A1A9B8] mt-1.5">
             {vi
               ? 'Trò chuyện miễn phí không giới hạn lượt, kèm gợi ý cách nói tự nhiên hơn sau mỗi câu.'
               : 'Unlimited free roleplay practice with instant phrasing upgrades.'}
@@ -103,69 +103,70 @@ export function SpeakPage() {
         <button
           type="button"
           onClick={() => selectScenario(scenarioIdx)}
-          className="h-9 px-3.5 rounded-lg border border-[var(--border-subtle)] bg-white text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer hover:bg-slate-50 self-start"
+          className="min-h-10 px-4 rounded-full border border-[var(--border-hairline)] bg-[#171A21] text-xs font-semibold text-[#F8FAFC] inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#20242E] self-start"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           {vi ? 'Bắt đầu lại' : 'Reset chat'}
         </button>
       </div>
 
-      {/* Scenario Picker */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      {/* Scenario Switcher */}
+      <div className="flex flex-wrap gap-2">
         {ROLEPLAY_SCENARIOS.map((sc, idx) => (
           <button
             key={sc.id}
             type="button"
             onClick={() => selectScenario(idx)}
-            className={`px-4 py-2.5 rounded-xl border text-left shrink-0 cursor-pointer transition-colors ${
+            className={`px-4 py-2.5 rounded-2xl border text-left cursor-pointer transition-colors ${
               idx === scenarioIdx
-                ? 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white text-slate-700 border-[var(--border-subtle)] hover:border-blue-300'
+                ? 'bg-[#FF5C38] text-[#0F1115] border-[#FF5C38]'
+                : 'bg-[#171A21] text-[#F8FAFC] border-[var(--border-hairline)] hover:bg-[#20242E]'
             }`}
           >
-            <div className="text-[11px] font-bold opacity-80">{sc.level}</div>
+            <div className={`text-[10px] font-bold ${idx === scenarioIdx ? 'text-[#0F1115]/75' : 'text-[#FF8B70]'}`}>
+              {sc.level}
+            </div>
             <div className="text-xs font-bold mt-0.5">{vi ? sc.titleVi : sc.titleEn}</div>
           </button>
         ))}
       </div>
 
-      {/* Chat Box */}
-      <div className="rounded-2xl bg-white border border-[var(--border-subtle)] overflow-hidden flex flex-col">
-        <div className="px-5 py-3.5 bg-[var(--surface-muted)]/70 border-b border-[var(--border-subtle)] text-xs text-slate-600">
-          <strong>{vi ? 'Mục tiêu:' : 'Goal:'}</strong> {vi ? scenario.goalVi : scenario.goalEn}
+      {/* Studio Console Chat */}
+      <div className="rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] overflow-hidden flex flex-col">
+        <div className="px-5 py-3.5 bg-[#12151B] border-b border-[var(--border-hairline)] text-xs text-[#A1A9B8]">
+          <strong className="text-white">{vi ? 'Mục tiêu:' : 'Goal:'}</strong> {vi ? scenario.goalVi : scenario.goalEn}
         </div>
 
-        <div aria-live="polite" className="p-5 space-y-4 min-h-[300px] max-h-[460px] overflow-y-auto">
+        <div aria-live="polite" className="p-5 space-y-4 min-h-[320px] max-h-[460px] overflow-y-auto">
           {messages.map((m, i) => (
             <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm space-y-1.5 ${
                   m.role === 'user'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-[var(--surface-muted)] text-slate-900'
+                    ? 'bg-[#FF5C38] text-[#0F1115] font-semibold'
+                    : 'bg-[#20242E] text-[#F8FAFC]'
                 }`}
               >
                 <div className="flex items-start gap-2.5">
-                  <span className="font-medium leading-relaxed">{m.text}</span>
+                  <span className="leading-relaxed">{m.text}</span>
                   {m.role === 'ai' && <AudioPlayButton text={m.text} variant="ghost" />}
                 </div>
                 {m.vi && state.settings.showViTranslation && (
-                  <div className="text-xs text-slate-500">{m.vi}</div>
+                  <div className="text-xs text-[#A1A9B8]">{m.vi}</div>
                 )}
               </div>
 
               {(m.upgradeTo || m.tip) && (
-                <div className="mt-2 max-w-[85%] rounded-xl bg-amber-50 border border-amber-200/80 px-3.5 py-2.5 text-xs text-amber-950 space-y-1">
+                <div className="mt-2 max-w-[85%] rounded-xl bg-[#FBBF24]/10 border border-[#FBBF24]/25 px-3.5 py-2.5 text-xs text-[#FDE68A] space-y-1">
                   {m.upgradeTo && (
-                    <div className="flex items-center gap-1.5 font-semibold text-amber-900">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    <div className="flex items-center gap-1.5 font-semibold text-[#FBBF24]">
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>
-                        {vi ? 'Cách nói bản xứ: ' : 'Native upgrade: '}
-                        <span className="underline decoration-amber-400">“{m.upgradeTo}”</span>
+                        {vi ? 'Cách nói bản xứ: ' : 'Native upgrade: '}“{m.upgradeTo}”
                       </span>
                     </div>
                   )}
-                  {m.tip && <div className="text-amber-800">{m.tip}</div>}
+                  {m.tip && <div className="text-[#FDE68A]/85">{m.tip}</div>}
                 </div>
               )}
             </div>
@@ -173,13 +174,13 @@ export function SpeakPage() {
         </div>
 
         {/* Suggested Quick Replies */}
-        <div className="px-5 py-2.5 border-t border-[var(--border-subtle)] bg-slate-50/70 flex flex-wrap gap-2">
+        <div className="px-5 py-3 border-t border-[var(--border-hairline)] bg-[#12151B] flex flex-wrap gap-2">
           {scenario.suggestedReplies.map((sr) => (
             <button
               key={sr.text}
               type="button"
               onClick={() => sendMessage(sr.text)}
-              className="text-left text-xs px-3 py-1.5 rounded-lg bg-white border border-[var(--border-subtle)] hover:border-blue-400 text-slate-700 cursor-pointer transition-colors"
+              className="text-left text-xs px-3.5 py-2 rounded-full bg-white/5 border border-[var(--border-hairline)] hover:border-[#FF5C38]/60 hover:text-white text-[#A1A9B8] cursor-pointer transition-colors"
             >
               “{sr.text}”
             </button>
@@ -192,19 +193,19 @@ export function SpeakPage() {
             e.preventDefault();
             sendMessage(input);
           }}
-          className="p-3 border-t border-[var(--border-subtle)] bg-white flex items-center gap-2"
+          className="p-3 border-t border-[var(--border-hairline)] bg-[#171A21] flex items-center gap-2"
         >
           <button
             type="button"
             onClick={handleVoiceInput}
-            aria-label="Voice input"
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+            aria-label={vi ? 'Nhập bằng giọng nói' : 'Voice input'}
+            className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
               listening
-                ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-rose-500 text-white animate-pulse'
+                : 'bg-white/10 text-white hover:bg-white/20'
             }`}
           >
-            <Mic className="w-4 h-4" />
+            <Mic className="w-4 h-4" aria-hidden="true" />
           </button>
           <input
             type="text"
@@ -215,13 +216,13 @@ export function SpeakPage() {
             placeholder={
               vi ? 'Nhập hoặc nói câu tiếng Anh của bạn…' : 'Type or speak your English reply…'
             }
-            className="flex-1 min-h-11 px-3.5 rounded-xl bg-[var(--surface-muted)]/70 border border-transparent focus:border-indigo-400 text-sm"
+            className="flex-1 min-h-11 px-4 rounded-full bg-[#0F1115] border border-[var(--border-hairline)] text-white placeholder:text-[#7C8596] text-sm"
           />
           <button
             type="submit"
             disabled={!input.trim()}
             aria-label={vi ? 'Gửi câu trả lời' : 'Send reply'}
-            className="min-h-11 px-4 rounded-xl bg-indigo-600 text-white font-bold text-sm inline-flex items-center gap-1.5 hover:bg-indigo-700 disabled:opacity-40 cursor-pointer transition-colors"
+            className="min-h-11 px-5 rounded-full bg-[#FF5C38] text-[#0F1115] font-bold text-sm inline-flex items-center gap-1.5 hover:bg-[#FF7152] disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
           </button>

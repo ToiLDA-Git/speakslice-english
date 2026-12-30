@@ -43,12 +43,12 @@ export function AudioPlayButton({
   const sizeCls = size === 'sm' ? 'min-h-9 px-3 text-xs gap-1.5' : 'min-h-11 px-4 text-sm gap-2';
   const variantCls =
     variant === 'solid'
-      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+      ? 'bg-[#FF5C38] text-[#0F1115] hover:bg-[#FF7152] font-bold'
       : variant === 'on-dark'
-        ? 'bg-white/15 text-white hover:bg-white/25 border border-white/25'
+        ? 'bg-white/10 text-white hover:bg-white/20 border border-white/15'
         : variant === 'soft'
-          ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80'
-          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+          ? 'bg-[#FF5C38]/15 text-[#FF8B70] hover:bg-[#FF5C38]/25 border border-[#FF5C38]/30'
+          : 'text-[#A1A9B8] hover:bg-white/10 hover:text-white';
 
   return (
     <button
@@ -56,7 +56,7 @@ export function AudioPlayButton({
       onClick={handleToggle}
       aria-pressed={playing}
       aria-label={playing ? `Stop audio: ${text}` : `Play audio: ${text}`}
-      className={`inline-flex items-center justify-center rounded-xl font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer shrink-0 ${sizeCls} ${variantCls}`}
+      className={`inline-flex items-center justify-center rounded-full font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap ${sizeCls} ${variantCls}`}
     >
       {playing ? (
         <>

@@ -1,4 +1,4 @@
-import { Flame, Sparkles, BookOpen, Bookmark, RotateCcw } from 'lucide-react';
+import { Flame, Sparkles, Radio, Bookmark, RotateCcw } from 'lucide-react';
 import { useAppState } from '../state/AppState';
 import { SCENES } from '../data/scenes';
 
@@ -7,19 +7,19 @@ export function ProfilePage() {
   const vi = state.settings.uiLang === 'vi';
 
   const stats = [
-    { label: vi ? 'Chuỗi ngày' : 'Streak', value: `${state.streak} ${vi ? 'ngày' : 'days'}`, icon: Flame, tone: 'text-rose-600 bg-rose-50' },
-    { label: vi ? 'Tổng điểm XP' : 'Total XP', value: `${state.xp}`, icon: Sparkles, tone: 'text-amber-700 bg-amber-50' },
-    { label: vi ? 'Bài đã xong' : 'Slices done', value: `${state.completedScenes.length}/${SCENES.length}`, icon: BookOpen, tone: 'text-blue-700 bg-blue-50' },
-    { label: vi ? 'Cụm đã lưu' : 'Saved phrases', value: `${state.savedPhraseIds.length}`, icon: Bookmark, tone: 'text-emerald-700 bg-emerald-50' },
+    { label: vi ? 'Chuỗi ngày' : 'Streak', value: `${state.streak} ${vi ? 'ngày' : 'days'}`, icon: Flame, tone: 'text-[#FB7185] bg-rose-500/15' },
+    { label: vi ? 'Tổng điểm XP' : 'Total XP', value: `${state.xp}`, icon: Sparkles, tone: 'text-[#FBBF24] bg-amber-500/15' },
+    { label: vi ? 'Tập đã xong' : 'Episodes done', value: `${state.completedScenes.length}/${SCENES.length}`, icon: Radio, tone: 'text-[#FF8B70] bg-[#FF5C38]/15' },
+    { label: vi ? 'Cụm đã lưu' : 'Saved phrases', value: `${state.savedPhraseIds.length}`, icon: Bookmark, tone: 'text-[#34D399] bg-emerald-500/15' },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-          {vi ? 'Hồ sơ & Cài đặt học tập' : 'Profile & Learning Settings'}
+        <h1 className="text-3xl font-extrabold tracking-tight text-white">
+          {vi ? 'Cài đặt Studio' : 'Studio Settings'}
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-[#A1A9B8] mt-1">
           {vi
             ? 'Dữ liệu học tập được lưu cục bộ tức thì trên trình duyệt của bạn.'
             : 'Progress saves instantly in your browser with zero paywalls.'}
@@ -30,25 +30,24 @@ export function ProfilePage() {
         {stats.map((s) => {
           const Icon = s.icon;
           return (
-            <div key={s.label} className="rounded-2xl bg-white border border-[var(--border-subtle)] p-4 space-y-2">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${s.tone}`}>
-                <Icon className="w-4 h-4" />
+            <div key={s.label} className="rounded-2xl bg-[#171A21] border border-[var(--border-hairline)] p-4 space-y-2">
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center ${s.tone}`}>
+                <Icon className="w-4 h-4" aria-hidden="true" />
               </div>
-              <div className="text-xl font-extrabold text-slate-900">{s.value}</div>
-              <div className="text-xs text-slate-500">{s.label}</div>
+              <div className="tabular-nums text-xl font-extrabold text-white">{s.value}</div>
+              <div className="text-xs text-[#A1A9B8]">{s.label}</div>
             </div>
           );
         })}
       </div>
 
-      <section className="rounded-2xl bg-white border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-        {/* Accent */}
+      <section className="rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-white">
               {vi ? 'Giọng đọc ưu tiên' : 'Preferred accent'}
             </div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-[#A1A9B8]">
               {vi ? 'Áp dụng cho nghe mẫu và nhận diện giọng nói.' : 'Used for audio playback and speech recognition.'}
             </div>
           </div>
@@ -58,10 +57,10 @@ export function ProfilePage() {
                 key={acc}
                 type="button"
                 onClick={() => updateSettings({ accent: acc })}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                className={`min-h-9 px-3.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                   state.settings.accent === acc
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-[#FF5C38] text-[#0F1115]'
+                    : 'bg-white/10 text-[#A1A9B8] hover:text-white'
                 }`}
               >
                 {acc === 'en-US' ? 'US' : 'UK'}
@@ -70,14 +69,13 @@ export function ProfilePage() {
           </div>
         </div>
 
-        {/* Daily Goal */}
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-white">
               {vi ? 'Mục tiêu XP mỗi ngày' : 'Daily XP goal'}
             </div>
-            <div className="text-xs text-slate-500">
-              {vi ? 'Khoảng 1–2 đoạn hội thoại ngắn mỗi ngày.' : 'About 1–2 short conversation slices per day.'}
+            <div className="text-xs text-[#A1A9B8]">
+              {vi ? 'Khoảng 1–2 tập hội thoại ngắn mỗi ngày.' : 'About 1–2 short episodes per day.'}
             </div>
           </div>
           <div className="flex gap-1.5">
@@ -86,46 +84,45 @@ export function ProfilePage() {
                 key={g}
                 type="button"
                 onClick={() => updateSettings({ dailyGoalXp: g })}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                className={`tabular-nums min-h-9 px-3.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                   state.settings.dailyGoalXp === g
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-[#FF5C38] text-[#0F1115]'
+                    : 'bg-white/10 text-[#A1A9B8] hover:text-white'
                 }`}
               >
-                {g} XP
+                {g}&nbsp;XP
               </button>
             ))}
           </div>
         </div>
 
-        {/* IPA */}
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-white">
               {vi ? 'Hiện phiên âm IPA' : 'Show IPA transcriptions'}
             </div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-[#A1A9B8]">
               {vi ? 'Luyện nghe đúng âm thay vì đoán theo mặt chữ.' : 'Train real sounds instead of guessing from spelling.'}
             </div>
           </div>
           <button
             type="button"
+            aria-pressed={state.settings.showIpa}
             onClick={() => updateSettings({ showIpa: !state.settings.showIpa })}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-              state.settings.showIpa ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
+            className={`min-h-9 px-4 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+              state.settings.showIpa ? 'bg-[#34D399] text-[#0F1115]' : 'bg-white/10 text-[#A1A9B8]'
             }`}
           >
             {state.settings.showIpa ? 'ON' : 'OFF'}
           </button>
         </div>
 
-        {/* UI Language */}
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-white">
               {vi ? 'Ngôn ngữ giao diện' : 'Interface language'}
             </div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-[#A1A9B8]">
               {vi ? 'Song ngữ Việt / Anh tức thì.' : 'Instant Vietnamese / English toggle.'}
             </div>
           </div>
@@ -135,10 +132,10 @@ export function ProfilePage() {
                 key={lang}
                 type="button"
                 onClick={() => updateSettings({ uiLang: lang })}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                className={`min-h-9 px-3.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                   state.settings.uiLang === lang
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-[#FF5C38] text-[#0F1115]'
+                    : 'bg-white/10 text-[#A1A9B8] hover:text-white'
                 }`}
               >
                 {lang.toUpperCase()}
@@ -156,9 +153,9 @@ export function ProfilePage() {
               resetAll();
             }
           }}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#FB7185] hover:text-rose-300 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           {vi ? 'Đặt lại tiến độ' : 'Reset progress'}
         </button>
       </div>

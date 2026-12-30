@@ -566,7 +566,7 @@ export const SCENES: Scene[] = [
     contextVi: 'Khách hàng hoặc PM muốn nhét thêm một tính năng ngay trước ngày ra mắt.',
     contextEn: 'A PM asks to slip an extra feature into the release two days before launch.',
     speakers: ['Alex', 'Trang'],
-    coverTone: 'from-violet-600 to-indigo-700',
+    coverTone: 'from-orange-500 to-amber-500',
     xpReward: 65,
     lines: [
       {
