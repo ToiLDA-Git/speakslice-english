@@ -103,6 +103,9 @@ export interface UserSettings {
   speechRate: number;
   uiLang: UiLang;
   dailyGoalXp: number;
+  preferredVoiceName?: string;
+  openAiApiKey?: string;
+  openAiVoice?: 'coral' | 'alloy' | 'nova' | 'sage' | 'echo' | 'ash';
 }
 
 export interface UserState {

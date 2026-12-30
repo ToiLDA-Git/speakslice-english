@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { MistakeItem, UserSettings, UserState } from '../types';
 import { createInitialCard, reviewCard, type SrsRating } from '../lib/srs';
+import { configureAudioEngine } from '../lib/speech';
 import { ALL_PHRASES } from '../data/scenes';
 
 const STORAGE_KEY = 'speakslice_state_v2';
@@ -80,6 +81,14 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<UserState>(loadState);
+
+  useEffect(() => {
+    configureAudioEngine({
+      openAiApiKey: state.settings.openAiApiKey,
+      openAiVoice: state.settings.openAiVoice,
+      preferredVoiceName: state.settings.preferredVoiceName,
+    });
+  }, [state.settings.openAiApiKey, state.settings.openAiVoice, state.settings.preferredVoiceName]);
 
   useEffect(() => {
     try {

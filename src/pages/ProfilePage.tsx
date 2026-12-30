@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Flame,
   Sparkles,
@@ -9,9 +9,11 @@ import {
   CloudUpload,
   CloudDownload,
   LogOut,
+  Volume2,
 } from 'lucide-react';
 import { useAppState } from '../state/AppState';
 import { SCENES } from '../data/scenes';
+import { listEnglishVoices, speakText, type VoiceOption } from '../lib/speech';
 import {
   loadCloudSession,
   saveCloudSession,
@@ -34,6 +36,16 @@ export function ProfilePage() {
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [voices, setVoices] = useState<VoiceOption[]>([]);
+
+  useEffect(() => {
+    const refresh = () => setVoices(listEnglishVoices(state.settings.accent));
+    refresh();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', refresh);
+      return () => window.speechSynthesis.removeEventListener('voiceschanged', refresh);
+    }
+  }, [state.settings.accent]);
 
   const stats = [
     { label: vi ? 'Chuỗi ngày' : 'Streak', value: `${state.streak} ${vi ? 'ngày' : 'days'}`, icon: Flame, tone: 'text-[#FB7185] bg-rose-500/15' },
@@ -270,6 +282,97 @@ export function ProfilePage() {
             {syncError}
           </div>
         )}
+      </section>
+
+      {/* Natural Voice Studio Card */}
+      <section className="rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#FBBF24]/15 text-[#FBBF24] flex items-center justify-center shrink-0">
+              <Volume2 className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white">
+                {vi ? 'Giọng đọc tự nhiên (Studio Voice)' : 'Natural Voice Studio'}
+              </h2>
+              <p className="text-xs text-[#A1A9B8]">
+                {vi
+                  ? 'Ưu tiên giọng Neural/Enhanced trên máy, hoặc dùng OpenAI TTS như host podcast thật.'
+                  : 'Auto-picks Neural/Enhanced device voices, or use OpenAI TTS for human-like audio.'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              speakText("Hey, could I grab a medium iced oat latte?", {
+                accent: state.settings.accent,
+                rate: state.settings.speechRate,
+              })
+            }
+            className="min-h-9 px-3.5 rounded-full bg-white/10 hover:bg-[#FF5C38] hover:text-[#0F1115] text-white text-xs font-bold cursor-pointer transition-colors shrink-0"
+          >
+            {vi ? 'Nghe thử' : 'Test'}
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="voice-select" className="text-xs font-semibold text-[#A1A9B8] block">
+            {vi ? 'Giọng đọc thiết bị (đã lọc giọng tự nhiên nhất lên đầu)' : 'Device voice (ranked most natural first)'}
+          </label>
+          <select
+            id="voice-select"
+            value={state.settings.preferredVoiceName ?? ''}
+            onChange={(e) => updateSettings({ preferredVoiceName: e.target.value || undefined })}
+            className="w-full min-h-11 px-4 rounded-full bg-[#0F1115] border border-[var(--border-hairline)] text-white text-sm"
+          >
+            <option value="">
+              {vi ? 'Tự động chọn giọng tự nhiên nhất' : 'Auto-pick best natural voice'}
+            </option>
+            {voices.map((v) => (
+              <option key={v.name} value={v.name}>
+                {v.isNatural ? '★ ' : ''}{v.name} ({v.lang})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2.5">
+          <div className="text-xs font-semibold text-[#A1A9B8]">
+            {vi
+              ? 'Tuỳ chọn nâng cao: OpenAI TTS API Key (chỉ lưu trên máy này, KHÔNG gửi lên Cloud D1)'
+              : 'Optional: OpenAI TTS API Key (stored locally only — never uploaded to D1)'}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={state.settings.openAiApiKey ?? ''}
+              onChange={(e) => updateSettings({ openAiApiKey: e.target.value })}
+              placeholder="sk-…"
+              aria-label="OpenAI API key for natural TTS"
+              className="sm:col-span-2 min-h-11 px-4 rounded-full bg-[#0F1115] border border-[var(--border-hairline)] text-white placeholder:text-[#7C8596] text-base sm:text-sm"
+            />
+            <select
+              aria-label="OpenAI voice style"
+              value={state.settings.openAiVoice ?? 'coral'}
+              onChange={(e) =>
+                updateSettings({
+                  openAiVoice: e.target.value as 'coral' | 'alloy' | 'nova' | 'sage' | 'echo' | 'ash',
+                })
+              }
+              className="min-h-11 px-4 rounded-full bg-[#0F1115] border border-[var(--border-hairline)] text-white text-sm"
+            >
+              <option value="coral">Coral (Warm)</option>
+              <option value="nova">Nova (Bright)</option>
+              <option value="sage">Sage (Calm)</option>
+              <option value="alloy">Alloy (Balanced)</option>
+              <option value="echo">Echo (Male)</option>
+              <option value="ash">Ash (Studio)</option>
+            </select>
+          </div>
+        </div>
       </section>
 
       <section className="rounded-3xl bg-[#171A21] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">

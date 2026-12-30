@@ -71,9 +71,17 @@ export async function cloudLogout(token?: string): Promise<void> {
 }
 
 export async function cloudPushState(token: string, state: UserState): Promise<number> {
+  // Never upload personal OpenAI TTS API keys to Cloudflare D1
+  const safeState: UserState = {
+    ...state,
+    settings: {
+      ...state.settings,
+      openAiApiKey: undefined,
+    },
+  };
   const data = await apiRequest<{ ok: boolean; updatedAt: number }>(
     '/api/state',
-    { method: 'PUT', body: JSON.stringify({ state }) },
+    { method: 'PUT', body: JSON.stringify({ state: safeState }) },
     token
   );
   return data.updatedAt;
