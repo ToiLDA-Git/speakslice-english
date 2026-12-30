@@ -418,7 +418,7 @@ export function ListeningPage() {
                   i === gap.blankIdx ? (
                     <span
                       key={i}
-                      className={`inline-block mx-1 px-3 py-0.5 rounded-lg border-b-2 align-baseline ${
+                      className={`inline-block mx-1 px-3 py-0.5 rounded-lg border align-baseline ${
                         gapPick
                           ? gapPick.toLowerCase() === gap.answer.toLowerCase()
                             ? 'bg-emerald-500/20 border-[#34D399] text-[#6EE7B7]'
