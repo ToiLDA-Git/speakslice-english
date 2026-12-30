@@ -95,7 +95,7 @@ export function ReviewPage() {
           </div>
 
           {activePhrase ? (
-            <div className="rounded-2xl bg-white border border-[var(--border-subtle)] p-8 text-center space-y-6">
+            <div aria-live="polite" className="rounded-2xl bg-white border border-[var(--border-subtle)] p-8 text-center space-y-6">
               <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
                 {activePhrase.tag}
               </span>
@@ -176,7 +176,7 @@ export function ReviewPage() {
                         key={btn.id}
                         type="button"
                         onClick={() => handleGrade(btn.id)}
-                        className={`rounded-xl border py-2.5 px-3 text-center cursor-pointer transition-colors ${btn.cls}`}
+                        className={`min-h-12 rounded-xl border py-2.5 px-3 text-center cursor-pointer transition-colors ${btn.cls}`}
                       >
                         <div className="text-xs font-bold">{vi ? btn.labelVi : btn.labelEn}</div>
                         <div className="text-[11px] opacity-80 mt-0.5">

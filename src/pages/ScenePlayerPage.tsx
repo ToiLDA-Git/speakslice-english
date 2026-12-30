@@ -185,7 +185,7 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] flex flex-col">
+    <div className="min-h-dvh bg-[var(--bg-canvas)] flex flex-col">
       {/* Focused Player Header */}
       <header className="sticky top-0 z-20 bg-white border-b border-[var(--border-subtle)] px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <button
@@ -207,7 +207,7 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
           </div>
           <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full bg-blue-600 rounded-full transition-all duration-300"
+              className="h-full bg-indigo-600 rounded-full transition-[width] duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -309,10 +309,18 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
                 return (
                   <div
                     key={line.id}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setActiveLineIdx(idx)}
-                    className={`rounded-2xl border p-4 transition-all cursor-pointer ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveLineIdx(idx);
+                      }
+                    }}
+                    className={`rounded-2xl border p-4 transition-[background-color,border-color] duration-150 cursor-pointer ${
                       active
-                        ? 'bg-blue-50/70 border-blue-300'
+                        ? 'bg-indigo-50/80 border-indigo-300'
                         : 'bg-white border-[var(--border-subtle)] hover:border-slate-300'
                     }`}
                   >
@@ -502,8 +510,8 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
                         setSpokenText('');
                         setShadowScore(null);
                       }}
-                      className={`w-7 h-7 rounded-lg text-xs font-bold cursor-pointer ${
-                        i === shadowIdx ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                      className={`min-w-9 min-h-9 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                        i === shadowIdx ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
                       {i + 1}
@@ -560,14 +568,16 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
               <div className="flex gap-2 pt-1">
                 <input
                   type="text"
+                  autoComplete="off"
+                  aria-label={vi ? 'Câu tiếng Anh bạn vừa nói' : 'Your spoken English sentence'}
                   value={spokenText}
                   onChange={(e) => setSpokenText(e.target.value)}
                   placeholder={
                     vi
-                      ? 'Câu bạn vừa nói sẽ hiện ở đây (hoặc tự gõ để kiểm tra)...'
-                      : 'Your transcript appears here (or type manually to test)...'
+                      ? 'Câu bạn vừa nói sẽ hiện ở đây (hoặc tự gõ để kiểm tra)…'
+                      : 'Your transcript appears here (or type manually to test)…'
                   }
-                  className="flex-1 h-10 px-3.5 rounded-xl border border-[var(--border-subtle)] text-sm bg-[var(--surface-muted)]/50"
+                  className="flex-1 min-h-11 px-3.5 rounded-xl border border-[var(--border-subtle)] text-sm bg-[var(--surface-muted)]/50"
                 />
                 <button
                   type="button"
@@ -579,7 +589,7 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
               </div>
 
               {shadowScore && (
-                <div className="rounded-xl bg-[var(--surface-muted)] p-4 space-y-3">
+                <div aria-live="polite" className="rounded-xl bg-[var(--surface-muted)] p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-700">
                       {vi ? 'Độ khớp từng từ' : 'Word-by-word accuracy'}
@@ -720,6 +730,7 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
                 </button>
               ) : (
                 <div
+                  aria-live="polite"
                   className={`rounded-xl p-4 space-y-2 border ${
                     drillCorrect
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
@@ -801,7 +812,10 @@ export function ScenePlayerPage({ scene, onExit }: ScenePlayerPageProps) {
 
       {/* Persistent Action Footer */}
       {step !== 'done' && (
-        <footer className="fixed bottom-0 inset-x-0 bg-white border-t border-[var(--border-subtle)] px-4 sm:px-6 h-18 flex items-center justify-between z-20">
+        <footer
+          style={{ paddingBottom: 'var(--safe-bottom)' }}
+          className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[var(--border-subtle)] px-4 sm:px-6 min-h-18 flex items-center justify-between z-20"
+        >
           <div className="text-xs font-medium text-slate-500">
             {stepLabels[step]}
           </div>

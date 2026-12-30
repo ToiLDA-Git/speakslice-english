@@ -135,7 +135,7 @@ export function SpeakPage() {
           <strong>{vi ? 'Mục tiêu:' : 'Goal:'}</strong> {vi ? scenario.goalVi : scenario.goalEn}
         </div>
 
-        <div className="p-5 space-y-4 min-h-[300px] max-h-[460px] overflow-y-auto">
+        <div aria-live="polite" className="p-5 space-y-4 min-h-[300px] max-h-[460px] overflow-y-auto">
           {messages.map((m, i) => (
             <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
               <div
@@ -208,19 +208,22 @@ export function SpeakPage() {
           </button>
           <input
             type="text"
+            autoComplete="off"
+            aria-label={vi ? 'Nhập câu trả lời tiếng Anh của bạn' : 'Type your English reply'}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={
-              vi ? 'Nhập hoặc nói câu tiếng Anh của bạn...' : 'Type or speak your English reply...'
+              vi ? 'Nhập hoặc nói câu tiếng Anh của bạn…' : 'Type or speak your English reply…'
             }
-            className="flex-1 h-10 px-3.5 rounded-xl bg-[var(--surface-muted)]/70 border border-transparent focus:border-blue-400 text-sm"
+            className="flex-1 min-h-11 px-3.5 rounded-xl bg-[var(--surface-muted)]/70 border border-transparent focus:border-indigo-400 text-sm"
           />
           <button
             type="submit"
             disabled={!input.trim()}
-            className="h-10 px-4 rounded-xl bg-blue-600 text-white font-bold text-sm inline-flex items-center gap-1.5 hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
+            aria-label={vi ? 'Gửi câu trả lời' : 'Send reply'}
+            className="min-h-11 px-4 rounded-xl bg-indigo-600 text-white font-bold text-sm inline-flex items-center gap-1.5 hover:bg-indigo-700 disabled:opacity-40 cursor-pointer transition-colors"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-4 h-4" aria-hidden="true" />
           </button>
         </form>
       </div>
