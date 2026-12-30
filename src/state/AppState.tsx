@@ -70,6 +70,7 @@ interface AppStateContextValue {
   gradeSrsCard: (phraseId: string, rating: SrsRating) => void;
   addMistake: (mistake: Omit<MistakeItem, 'id' | 'createdAt' | 'resolved'>) => void;
   resolveMistake: (id: string) => void;
+  importState: (next: Partial<UserState>) => void;
   resetAll: () => void;
   dueSrsCount: number;
 }
@@ -188,6 +189,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const importState = (next: Partial<UserState>) => {
+    setState((prev) => ({
+      ...prev,
+      ...next,
+      settings: {
+        ...prev.settings,
+        ...(next.settings ?? {}),
+      },
+    }));
+  };
+
   const resetAll = () => {
     localStorage.removeItem(STORAGE_KEY);
     setState(createInitialState());
@@ -212,6 +224,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         gradeSrsCard,
         addMistake,
         resolveMistake,
+        importState,
         resetAll,
         dueSrsCount,
       }}
