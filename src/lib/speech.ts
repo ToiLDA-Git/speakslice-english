@@ -12,6 +12,7 @@ let currentUtterance: SpeechSynthesisUtterance | null = null;
 let currentAudio: HTMLAudioElement | null = null;
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
+let cloudTtsAvailable = true;
 
 export function isTtsSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -23,37 +24,26 @@ function scoreEnglishVoice(v: SpeechSynthesisVoice, accent: Accent, preferredGen
   const targetLang = accent.toLowerCase();
   let score = 0;
 
-  // Exact locale match (en-US vs en-GB)
   if (lang === targetLang) score += 20;
   else if (lang.startsWith('en-')) score += 5;
 
-  // Strong boost for modern neural / natural / enhanced voices
   if (name.includes('natural')) score += 45;
   if (name.includes('neural')) score += 45;
-  if (name.includes('online')) score += 35; // Microsoft Edge Online (Natural)
-  if (name.includes('premium')) score += 40; // Apple macOS/iOS Premium voices
-  if (name.includes('enhanced')) score += 32; // Apple Enhanced voices
+  if (name.includes('online')) score += 35;
+  if (name.includes('premium')) score += 40;
+  if (name.includes('enhanced')) score += 32;
   if (name.includes('wavenet') || name.includes('studio')) score += 35;
   if (name.includes('google us english') || name.includes('google uk english')) score += 30;
-  if (name.includes('aria') || name.includes('jenny') || name.includes('ava') || name.includes('sonia') || name.includes('libby') || name.includes('guy') || name.includes('ryan') || name.includes('andrew') || name.includes('emma') || name.includes('samantha') || name.includes('daniel') || name.includes('serena') || name.includes('karen') || name.includes('moira')) {
+  if (/(aria|jenny|ava|sonia|libby|guy|ryan|andrew|emma|samantha|daniel|serena|karen|moira)/i.test(v.name)) {
     score += 18;
   }
 
-  // Strongly penalize old robotic desktop/compact voices
   if (name.includes('desktop')) score -= 35;
   if (name.includes('espeak') || name.includes('compact') || name.includes('eloquence')) score -= 50;
-  if (name.includes('david') && !name.includes('natural') && !name.includes('online')) score -= 22;
-  if (name.includes('zira') && !name.includes('natural') && !name.includes('online')) score -= 22;
-  if (name.includes('mark') && !name.includes('natural') && !name.includes('online')) score -= 20;
-  if (name.includes('hazel') && !name.includes('natural') && !name.includes('online')) score -= 20;
+  if (/(david|zira|mark|hazel)/i.test(v.name) && !/(natural|online)/i.test(v.name)) score -= 22;
 
-  // Optional gender hint for dialogue contrast
-  if (preferredGender === 'female' && /(aria|jenny|ava|sonia|libby|emma|samantha|serena|karen|moira|female|zira)/i.test(v.name)) {
-    score += 6;
-  }
-  if (preferredGender === 'male' && /(guy|ryan|andrew|daniel|brian|christopher|eric|male|david|mark|alex)/i.test(v.name)) {
-    score += 6;
-  }
+  if (preferredGender === 'female' && /(aria|jenny|ava|sonia|libby|emma|samantha|serena|karen|moira|female|zira)/i.test(v.name)) score += 6;
+  if (preferredGender === 'male' && /(guy|ryan|andrew|daniel|brian|christopher|eric|male|david|mark|alex)/i.test(v.name)) score += 6;
 
   return score;
 }
@@ -116,7 +106,6 @@ function pickEnglishVoice(
   )[0] ?? english[0];
 }
 
-// Optional ultra-natural studio voice via user's OpenAI API key (stored locally only)
 let activeOpenAiKey = '';
 let activeOpenAiVoice: 'coral' | 'alloy' | 'nova' | 'sage' | 'echo' | 'ash' = 'coral';
 let activePreferredVoiceName: string | undefined;
@@ -129,6 +118,74 @@ export function configureAudioEngine(config: {
   activeOpenAiKey = (config.openAiApiKey ?? '').trim();
   activeOpenAiVoice = config.openAiVoice ?? 'coral';
   activePreferredVoiceName = config.preferredVoiceName;
+}
+
+function pickAuraSpeaker(accent: Accent, gender?: 'female' | 'male'): string {
+  if (accent === 'en-GB') {
+    return gender === 'male' ? 'draco' : 'cordelia';
+  }
+  return gender === 'male' ? 'orion' : 'luna';
+}
+
+async function playAudioUrl(
+  url: string,
+  rate: number,
+  onEnd?: () => void,
+  onError?: () => void
+): Promise<void> {
+  const audio = new Audio(url);
+  audio.playbackRate = rate;
+  currentAudio = audio;
+  audio.onended = () => {
+    currentAudio = null;
+    onEnd?.();
+  };
+  audio.onerror = () => {
+    currentAudio = null;
+    onError?.();
+  };
+  await audio.play();
+}
+
+async function playWithWorkersAi(
+  text: string,
+  options: {
+    accent?: Accent;
+    rate?: number;
+    gender?: 'female' | 'male';
+    onEnd?: () => void;
+    onError?: () => void;
+  }
+): Promise<boolean> {
+  if (!cloudTtsAvailable || text.length > 500) return false;
+  const speaker = pickAuraSpeaker(options.accent ?? 'en-US', options.gender);
+  const cacheKey = `aura::${speaker}::${text}`;
+
+  try {
+    let url = AUDIO_CACHE.get(cacheKey);
+    if (!url) {
+      const apiUrl = `/api/tts?speaker=${encodeURIComponent(speaker)}&text=${encodeURIComponent(text)}`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 503) cloudTtsAvailable = false;
+        return false;
+      }
+      const contentType = res.headers.get('Content-Type') ?? '';
+      if (!contentType.startsWith('audio/')) {
+        // Likely Vite SPA index.html fallback during local dev
+        cloudTtsAvailable = false;
+        return false;
+      }
+      const blob = await res.blob();
+      url = URL.createObjectURL(blob);
+      AUDIO_CACHE.set(cacheKey, url);
+    }
+
+    await playAudioUrl(url, options.rate ?? 1, options.onEnd, options.onError);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function playWithOpenAi(
@@ -148,7 +205,7 @@ async function playWithOpenAi(
         : activeOpenAiVoice
       : activeOpenAiVoice;
 
-  const cacheKey = `${voice}::${text}`;
+  const cacheKey = `openai::${voice}::${text}`;
   try {
     let url = AUDIO_CACHE.get(cacheKey);
     if (!url) {
@@ -171,18 +228,7 @@ async function playWithOpenAi(
       AUDIO_CACHE.set(cacheKey, url);
     }
 
-    const audio = new Audio(url);
-    audio.playbackRate = options.rate ?? 1;
-    currentAudio = audio;
-    audio.onended = () => {
-      currentAudio = null;
-      options.onEnd?.();
-    };
-    audio.onerror = () => {
-      currentAudio = null;
-      options.onError?.();
-    };
-    await audio.play();
+    await playAudioUrl(url, options.rate ?? 1, options.onEnd, options.onError);
     return true;
   } catch {
     return false;
@@ -202,14 +248,27 @@ export function speakText(
 ): void {
   stopSpeaking();
 
-  // Prefer studio OpenAI voice when the user configured a local API key
+  // 1) Optional user OpenAI Studio voice
   if (activeOpenAiKey) {
     void playWithOpenAi(text, options).then((ok) => {
+      if (!ok) {
+        void playWithWorkersAi(text, options).then((auraOk) => {
+          if (!auraOk) speakWithBrowser(text, options);
+        });
+      }
+    });
+    return;
+  }
+
+  // 2) Default: Free human-like Deepgram Aura-2 English voice via Cloudflare Workers AI
+  if (cloudTtsAvailable && text.length <= 500) {
+    void playWithWorkersAi(text, options).then((ok) => {
       if (!ok) speakWithBrowser(text, options);
     });
     return;
   }
 
+  // 3) Offline / local dev fallback: best ranked browser voice
   speakWithBrowser(text, options);
 }
 
@@ -232,7 +291,6 @@ function speakWithBrowser(
   const accent = options.accent ?? 'en-US';
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = accent;
-  // Slightly relaxed natural pacing sounds less robotic than rushed 1.0× default
   const requestedRate = options.rate ?? 1;
   utterance.rate = requestedRate === 1 ? 0.94 : requestedRate;
   utterance.pitch = options.pitch ?? 1;

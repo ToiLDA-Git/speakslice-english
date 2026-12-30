@@ -12,10 +12,22 @@ interface Fetcher {
   fetch(request: Request): Promise<Response>;
 }
 
+interface AiBinding {
+  run(model: string, input: Record<string, unknown>): Promise<unknown>;
+}
+
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  AI?: AiBinding;
 }
+
+const ALLOWED_SPEAKERS = new Set([
+  'luna', 'asteria', 'athena', 'aurora', 'cordelia', 'cora', 'delia', 'helena',
+  'hera', 'iris', 'juno', 'ophelia', 'pandora', 'phoebe', 'thalia', 'theia', 'vesta',
+  'apollo', 'arcas', 'aries', 'atlas', 'draco', 'hermes', 'hyperion', 'janus',
+  'jupiter', 'mars', 'neptune', 'odysseus', 'orion', 'orpheus', 'pluto', 'saturn', 'zeus',
+]);
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const PBKDF2_ITERATIONS = 100_000;
@@ -104,7 +116,46 @@ export default {
 
     try {
       if (url.pathname === '/api/health' && request.method === 'GET') {
-        return json({ ok: true, service: 'speakslice-sync', ts: Date.now() }, 200, origin);
+        return json({ ok: true, service: 'speakslice-sync', tts: Boolean(env.AI), ts: Date.now() }, 200, origin);
+      }
+
+      // Free human-like English TTS powered by Cloudflare Workers AI (@cf/deepgram/aura-2-en)
+      if (url.pathname === '/api/tts' && request.method === 'GET') {
+        if (!env.AI) {
+          return json({ error: 'Workers AI binding not configured.' }, 503, origin);
+        }
+        const text = (url.searchParams.get('text') ?? '').trim();
+        const speakerRaw = (url.searchParams.get('speaker') ?? 'luna').toLowerCase();
+        const speaker = ALLOWED_SPEAKERS.has(speakerRaw) ? speakerRaw : 'luna';
+
+        if (!text) return json({ error: 'Missing text parameter.' }, 400, origin);
+        if (text.length > 500) return json({ error: 'Text exceeds 500 characters.' }, 400, origin);
+
+        const aiResult = await env.AI.run('@cf/deepgram/aura-2-en', {
+          text,
+          speaker,
+          encoding: 'mp3',
+        });
+
+        const body =
+          aiResult instanceof Response
+            ? await aiResult.arrayBuffer()
+            : aiResult instanceof ReadableStream || aiResult instanceof ArrayBuffer || aiResult instanceof Uint8Array
+              ? aiResult
+              : null;
+
+        if (!body) {
+          return json({ error: 'Unexpected TTS response format.' }, 502, origin);
+        }
+
+        return new Response(body as BodyInit, {
+          status: 200,
+          headers: {
+            'Content-Type': 'audio/mpeg',
+            'Cache-Control': 'public, max-age=604800, immutable',
+            ...corsHeaders(origin),
+          },
+        });
       }
 
       if (url.pathname === '/api/auth/register' && request.method === 'POST') {
