@@ -3,7 +3,8 @@ import type { MistakeItem, UserSettings, UserState } from '../types';
 import { createInitialCard, reviewCard, type SrsRating } from '../lib/srs';
 import { ALL_PHRASES } from '../data/scenes';
 
-const STORAGE_KEY = 'speakslice_state_v1';
+const STORAGE_KEY = 'speakslice_state_v2';
+const LEGACY_STORAGE_KEYS = ['speakslice_state_v1', 'speakslice_cloud_session_v1'];
 
 function todayKey(): string {
   return new Date().toISOString().slice(0, 10);
@@ -20,21 +21,15 @@ const DEFAULT_SETTINGS: UserSettings = {
 };
 
 function createInitialState(): UserState {
-  // Seed 3 starter phrases into SRS so Review tab is immediately alive
-  const initialSaved = ['p-grab', 'p-all-set', 'p-wrap-up'];
-  const srsCards: UserState['srsCards'] = {};
-  for (const id of initialSaved) {
-    srsCards[id] = createInitialCard(id);
-  }
   return {
-    version: 1,
-    xp: 45,
-    todayXp: 20,
-    streak: 3,
+    version: 2,
+    xp: 0,
+    todayXp: 0,
+    streak: 0,
     lastStudyDate: todayKey(),
     completedScenes: [],
-    savedPhraseIds: initialSaved,
-    srsCards,
+    savedPhraseIds: [],
+    srsCards: {},
     mistakes: [],
     settings: DEFAULT_SETTINGS,
   };
@@ -42,6 +37,12 @@ function createInitialState(): UserState {
 
 function loadState(): UserState {
   try {
+    // Clear legacy seeded local data once when upgrading to clean v2 state
+    for (const oldKey of LEGACY_STORAGE_KEYS) {
+      if (localStorage.getItem(oldKey) !== null) {
+        localStorage.removeItem(oldKey);
+      }
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw) as Partial<UserState>;
