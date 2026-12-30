@@ -3,6 +3,9 @@
   "name": "speakslice-english",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-29",
+  "build": {
+    "command": "npm run build"
+  },
   "observability": {
     "enabled": true
   },
