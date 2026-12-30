@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, CheckCircle2, Clock, Mic, Layers, ArrowUpRight, Radio } from 'lucide-react';
+import { Play, CheckCircle2, Clock, Headphones, Mic, Layers, ArrowUpRight, Radio } from 'lucide-react';
 import { SCENES } from '../data/scenes';
 import type { SceneCategory } from '../types';
 import { useAppState } from '../state/AppState';
@@ -7,6 +7,7 @@ import { AudioPlayButton } from '../components/AudioPlayButton';
 
 interface HomePageProps {
   onOpenScene: (sceneId: string) => void;
+  onGoListen: () => void;
   onGoSpeak: () => void;
   onGoReview: () => void;
 }
@@ -21,7 +22,7 @@ const CATEGORIES: { id: SceneCategory | 'all'; vi: string; en: string }[] = [
 
 const WAVE_HEIGHTS = [24, 48, 36, 72, 58, 92, 66, 84, 44, 76, 52, 95, 64, 40, 78, 56, 88, 38, 62, 30, 50, 70, 42, 28];
 
-export function HomePage({ onOpenScene, onGoSpeak, onGoReview }: HomePageProps) {
+export function HomePage({ onOpenScene, onGoListen, onGoSpeak, onGoReview }: HomePageProps) {
   const { state, dueSrsCount } = useAppState();
   const vi = state.settings.uiLang === 'vi';
   const [category, setCategory] = useState<SceneCategory | 'all'>('all');
@@ -169,22 +170,22 @@ export function HomePage({ onOpenScene, onGoSpeak, onGoReview }: HomePageProps) 
       </section>
 
       {/* Studio Shortcuts Strip (clean hairline links, NOT card soup) */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 border-y border-[var(--border-hairline)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)]">
+      <section className="grid grid-cols-1 md:grid-cols-3 border-y border-[var(--border-hairline)] divide-y md:divide-y-0 md:divide-x divide-[var(--border-hairline)]">
         <button
           type="button"
-          onClick={onGoSpeak}
-          className="group py-5 sm:pr-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-90 transition-opacity"
+          onClick={onGoListen}
+          className="group py-5 md:pr-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-90 transition-opacity"
         >
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-full bg-[#FF5C38]/15 text-[#FF5C38] flex items-center justify-center shrink-0">
-              <Mic className="w-5 h-5" aria-hidden="true" />
+              <Headphones className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="text-sm font-bold text-white group-hover:text-[#FF8B70] transition-colors">
-                {vi ? 'Phòng thu AI Roleplay' : 'AI Roleplay Booth'}
+                {vi ? 'Phòng nghe sâu' : 'Listening Lab'}
               </div>
               <div className="text-xs text-[#A1A9B8] truncate">
-                {vi ? 'Nhập vai không giới hạn, nâng cấp câu kiểu bản xứ' : 'Unlimited roleplay with native upgrades'}
+                {vi ? 'Chép chính tả, nghe mù & nối âm' : 'Dictation, blind & connected speech'}
               </div>
             </div>
           </div>
@@ -193,19 +194,40 @@ export function HomePage({ onOpenScene, onGoSpeak, onGoReview }: HomePageProps) 
 
         <button
           type="button"
-          onClick={onGoReview}
-          className="group py-5 sm:pl-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-90 transition-opacity"
+          onClick={onGoSpeak}
+          className="group py-5 md:px-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-90 transition-opacity"
         >
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-full bg-amber-500/15 text-[#FBBF24] flex items-center justify-center shrink-0">
+              <Mic className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-white group-hover:text-[#FBBF24] transition-colors">
+                {vi ? 'AI Roleplay' : 'AI Roleplay Booth'}
+              </div>
+              <div className="text-xs text-[#A1A9B8] truncate">
+                {vi ? 'Nhập vai & nâng cấp câu bản xứ' : 'Unlimited roleplay upgrades'}
+              </div>
+            </div>
+          </div>
+          <ArrowUpRight className="w-4 h-4 text-[#7C8596] group-hover:text-[#FBBF24] shrink-0" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onGoReview}
+          className="group py-5 md:pl-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-90 transition-opacity"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-full bg-[#34D399]/15 text-[#34D399] flex items-center justify-center shrink-0">
               <Layers className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="text-sm font-bold text-white group-hover:text-[#34D399] transition-colors">
-                {vi ? 'Ôn thẻ cụm từ (SM-2)' : 'SM-2 Phrase Deck'}
+                {vi ? 'Thẻ nhớ SM-2' : 'SM-2 Phrase Deck'}
               </div>
               <div className="tabular-nums text-xs text-[#A1A9B8]">
-                {dueSrsCount}&nbsp;{vi ? 'cụm từ đến hạn ôn hôm nay' : 'phrases due today'}
+                {dueSrsCount}&nbsp;{vi ? 'cụm đến hạn hôm nay' : 'phrases due today'}
               </div>
             </div>
           </div>

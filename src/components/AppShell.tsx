@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Flame, Radio, Compass, Mic, Layers, SlidersHorizontal } from 'lucide-react';
+import { Headphones, Flame, Radio, Compass, Mic, Layers, SlidersHorizontal } from 'lucide-react';
 import type { AppTab } from '../types';
 import { useAppState } from '../state/AppState';
 import { BrandMark } from './BrandMark';
@@ -16,6 +16,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
 
   const navItems: { id: AppTab; label: string; icon: typeof Radio; badge?: number }[] = [
     { id: 'home', label: vi ? 'Studio' : 'Studio', icon: Radio },
+    { id: 'listen', label: vi ? 'Nghe sâu' : 'Listen', icon: Headphones },
     { id: 'path', label: vi ? 'Series' : 'Series', icon: Compass },
     { id: 'speak', label: vi ? 'Roleplay' : 'Roleplay', icon: Mic },
     { id: 'review', label: vi ? 'Thẻ nhớ' : 'Deck', icon: Layers, badge: dueSrsCount },
@@ -60,7 +61,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSelectTab(item.id)}
-                  className={`min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-[background-color,color] duration-150 cursor-pointer whitespace-nowrap ${
+                  className={`min-h-9 px-2.5 lg:px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-[background-color,color] duration-150 cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-[#FF5C38] text-[#0F1115] font-bold'
                       : 'text-[#A1A9B8] hover:text-white hover:bg-white/5'
@@ -84,7 +85,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
 
           {/* Right Compact Controls */}
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden sm:inline-flex tabular-nums items-center gap-1 text-xs font-semibold text-[#FBBF24] pr-1">
+            <span className="hidden lg:inline-flex tabular-nums items-center gap-1 text-xs font-semibold text-[#FBBF24] pr-1">
               <Flame className="w-3.5 h-3.5 fill-[#FBBF24]" aria-hidden="true" />
               {state.streak}
             </span>

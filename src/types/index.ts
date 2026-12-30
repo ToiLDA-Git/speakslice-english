@@ -145,4 +145,4 @@ export interface RoleplayScenario {
   fallbackTipEn: string;
 }
 
-export type AppTab = 'home' | 'path' | 'speak' | 'review' | 'profile';
+export type AppTab = 'home' | 'listen' | 'path' | 'speak' | 'review' | 'profile';

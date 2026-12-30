@@ -3,6 +3,7 @@ import type { AppTab } from './types';
 import { SCENES } from './data/scenes';
 import { AppShell } from './components/AppShell';
 import { HomePage } from './pages/HomePage';
+import { ListeningPage } from './pages/ListeningPage';
 import { PathPage } from './pages/PathPage';
 import { ScenePlayerPage } from './pages/ScenePlayerPage';
 import { SpeakPage } from './pages/SpeakPage';
@@ -24,10 +25,12 @@ export default function App() {
       {tab === 'home' && (
         <HomePage
           onOpenScene={(id) => setActiveSceneId(id)}
+          onGoListen={() => setTab('listen')}
           onGoSpeak={() => setTab('speak')}
           onGoReview={() => setTab('review')}
         />
       )}
+      {tab === 'listen' && <ListeningPage />}
       {tab === 'path' && <PathPage onOpenScene={(id) => setActiveSceneId(id)} />}
       {tab === 'speak' && <SpeakPage />}
       {tab === 'review' && <ReviewPage />}
